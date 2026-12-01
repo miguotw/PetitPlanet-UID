@@ -1,0 +1,19 @@
+# 本機來源、設定與敏感產物
+/.temp/
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+/runtime/
+
+# Python 環境、快取與建置產物
+/.venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.coverage
+/htmlcov/
+/build/
+/dist/
+*.egg-info/

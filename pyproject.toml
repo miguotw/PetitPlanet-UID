@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "petitplanet-zero"
+version = "0.1.0.dev0"
+description = "Windows desktop monitor for Petit Planet server availability"
+readme = "README.md"
+requires-python = "==3.12.*"
+
+[tool.setuptools.packages.find]
+where = ["src"]

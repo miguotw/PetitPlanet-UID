@@ -1,0 +1,1 @@
+"""PetitPlanet-Zero desktop monitor."""
