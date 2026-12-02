@@ -1,0 +1,33 @@
+# 依 Asia 區服開服前樣本校準的狀態辨識規則。
+# 持續辨識到連線中畫面後的逾時門檻，單位為毫秒。
+connection_timeout_ms: 15000
+# 各狀態需要連續幾次辨識結果相符才能確認。
+confirmations:
+  CLOSED: 2
+  AUTH_REQUIRED: 2
+  PROGRESS: 2
+  CONFIRM_DIALOG: 2
+  UNKNOWN: 2
+# 每條規則指定狀態與對應 ROI，並使用文字或圖像特徵判定。
+rules:
+  # 由公告文字辨識未開服提示。
+  - state: CLOSED
+    roi: launch_notice
+    text:
+      - 居谷地，見繁星。《星布谷地》將於2026年12月04日09:00（UTC+8）正式上線，屬於你的星海奇遇即將啟程，我們期待與你在星海相會！
+  # 需要登入的畫面。
+  - state: AUTH_REQUIRED
+    roi: account_action
+    text: [進入遊戲]
+  # 主畫面使用區服與「開始遊戲」文字作為辨識依據。
+  - state: HOME
+    roi: server_action
+    text: [Asia 開始遊戲]
+  # 以像素特徵辨識進度條。
+  - state: PROGRESS
+    roi: progress_bar
+    progress_bar: true
+  # 以彈窗底部是否有唯一的打勾按鈕作為辨識依據。
+  - state: CONFIRM_DIALOG
+    roi: confirmation_button
+    confirmation_button: true

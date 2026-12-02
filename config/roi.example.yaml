@@ -1,0 +1,20 @@
+# 測試視窗的辨識區域（ROI）範例。
+# 監測的目標取樣間隔，單位為毫秒。
+interval_ms: 100
+# 區域畫面維持相近時，每隔多久仍要重新辨識，單位為毫秒。
+refresh_ms: 1000
+rois:
+  # 模擬客戶端的狀態文字區。
+  mock_status:
+    # 依序為左上角 X、Y、寬、高，皆為相對於遊戲客戶區的 0 至 1 比例。
+    bounds: [0.1, 0.1, 0.5, 0.2]
+    # 啟用文字辨識，並設定採用辨識結果的最低信心分數。
+    ocr: true
+    min_confidence: 0.80
+    # 畫面變化程度高於此門檻時立即重新辨識。0 表示有差異即辨識。
+    change_threshold: 0.0
+    # 選用的圖樣比對範例。path 相對於本檔，threshold 為最低相似度。
+    # templates:
+    #   status_icon:
+    #     path: status-icon.png
+    #     threshold: 0.95

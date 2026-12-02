@@ -1,0 +1,33 @@
+# Asia 區服視窗模式的辨識區域（ROI），以 1280 × 720 客戶區截圖校準。
+# 監測的目標取樣間隔，單位為毫秒。
+interval_ms: 100
+# 區域畫面維持相近時，每隔多久仍要重新辨識，單位為毫秒。
+refresh_ms: 1000
+# bounds 依序為左上角 X、Y、寬、高，皆為相對於客戶區的 0 至 1 比例。
+# ocr 控制是否辨識文字，min_confidence 為採用文字結果的最低信心分數。
+rois:
+  # 未開服提示的公告文字區。
+  launch_notice:
+    bounds: [0.32734375, 0.404167, 0.34375, 0.105556]
+    ocr: true
+    min_confidence: 0.80
+  # 需要登入時的「進入遊戲」文字區。
+  account_action:
+    bounds: [0.45234375, 0.561111, 0.0953125, 0.079167]
+    ocr: true
+    min_confidence: 0.80
+  # 主畫面的區服與「開始遊戲」文字區。
+  server_action:
+    bounds: [0.42578125, 0.6791666666666667, 0.15078125, 0.15972222222222222]
+    ocr: true
+    min_confidence: 0.80
+  # 校驗進度條區域，使用像素特徵辨識並估算進度。
+  progress_bar:
+    bounds: [0.34140625, 0.8208333333333333, 0.31875, 0.04722222222222222]
+    ocr: false
+    progress_bar: true
+  # 彈窗底部的按鈕搜尋區。以圖像特徵辨識打勾按鈕。
+  confirmation_button:
+    bounds: [0.29609375, 0.5138888888888888, 0.40625, 0.19444444444444445]
+    ocr: false
+    confirmation_button: true

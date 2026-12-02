@@ -1,0 +1,24 @@
+# 模擬客戶端的測試文字。正式客戶端的規則需使用實際畫面另行校準。
+# 持續辨識到連線中畫面後的逾時門檻，單位為毫秒。
+connection_timeout_ms: 15000
+# 各狀態需要連續幾次辨識結果相符才能確認。
+confirmations:
+  READY: 2
+  UNKNOWN: 2
+# state 是狀態名稱，roi 是辨識區域名稱，text 列出可接受的辨識文字。
+rules:
+  - {state: CLOSED, roi: mock_status, text: [遊戲尚未開放]}
+  - {state: MAINTENANCE, roi: mock_status, text: [伺服器維護中]}
+  - {state: READY, roi: mock_status, text: [伺服器已開放]}
+  - {state: CONNECTING, roi: mock_status, text: [正在連線]}
+  - {state: TIMEOUT, roi: mock_status, text: [連線逾時]}
+  - {state: RATE_LIMIT, roi: mock_status, text: [操作過於頻繁]}
+  - {state: QUEUE, roi: mock_status, text: [佇列等待中]}
+  - {state: CHARACTER_CREATION, roi: mock_status, text: [角色建立畫面]}
+  - {state: IN_GAME, roi: mock_status, text: [已進入遊戲]}
+  - {state: AUTH_REQUIRED, roi: mock_status, text: [請先登入]}
+  - {state: SESSION_EXPIRED, roi: mock_status, text: [工作階段已失效]}
+  - {state: CAPTCHA_REQUIRED, roi: mock_status, text: [請輸入驗證碼]}
+  # 這些文字變體來自在 125% 縮放下對模擬提示進行的辨識。
+  - {state: MFA_REQUIRED, roi: mock_status, text: [請完成雙重驗證, 請完成雙重验證, 请完成雙重驗證]}
+  - {state: MANUAL_REQUIRED, roi: mock_status, text: [帳號安全警告]}

@@ -1,0 +1,45 @@
+# Asia 區服開服前的離線重播驗收，樣本存放於 .temp/client-samples。
+# 從樣本裁出的客戶區，依序為左上角 X、Y、寬、高，單位為像素。
+client_area: [1, 38, 1280, 720]
+# 比對預期按鈕座標時容許的像素誤差。
+button_tolerance_px: 5
+# states 是預期狀態順序，ready_notifications 是預期的 READY 通知次數。
+# frames 依序指定取樣的圖片或影片。frame 從第 0 幀起算。
+# button 是客戶區內預期的按鈕座標。null 代表該幀預期找不到按鈕。
+# redact 以左、上、右、下的像素座標指定要遮蔽的客戶區範圍。
+cases:
+  # 從主畫面進入未開服提示，再回主畫面。
+  closed_notice:
+    states: [SEARCHING, HOME, CLOSED, HOME, STOPPED]
+    ready_notifications: 0
+    frames:
+      - {image: 002.png, button: null}
+      - {image: 003.png, button: [752, 455]}
+      - {image: 002.png, button: null}
+  # 辨識獨立的中央打勾確認彈窗。
+  confirmation_dialog:
+    states: [SEARCHING, CONFIRM_DIALOG, STOPPED]
+    ready_notifications: 0
+    frames:
+      - {image: 005.png, button: [640, 450]}
+  # 單獨出現校驗進度條時，不應送出 READY 通知。
+  progress_only:
+    states: [SEARCHING, PROGRESS, STOPPED]
+    ready_notifications: 0
+    frames:
+      - {video: &recording '2026-12-02 001011.mp4', frame: 396, button: null}
+      - {video: *recording, frame: 474, button: null}
+      - {video: *recording, frame: 711, button: null}
+  # 重播開服前完整取樣順序，辨識前先遮蔽帳號提示區。
+  prelaunch_recording:
+    states: [SEARCHING, HOME, PROGRESS, CLOSED, HOME, CLOSED, STOPPED]
+    ready_notifications: 0
+    frames:
+      - {video: *recording, frame: 315, button: null, redact: &account_banner [[390, 74, 900, 175]]}
+      - {video: *recording, frame: 396, button: null, redact: *account_banner}
+      - {video: *recording, frame: 474, button: null, redact: *account_banner}
+      - {video: *recording, frame: 633, button: null, redact: *account_banner}
+      - {video: *recording, frame: 711, button: null, redact: *account_banner}
+      - {video: *recording, frame: 792, button: [752, 455], redact: *account_banner}
+      - {video: *recording, frame: 948, button: null, redact: *account_banner}
+      - {video: *recording, frame: 1029, button: [752, 455], redact: *account_banner}

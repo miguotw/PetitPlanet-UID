@@ -7,7 +7,26 @@ name = "petitplanet-zero"
 version = "0.1.0.dev0"
 description = "Windows desktop monitor for Petit Planet server availability"
 readme = "README.md"
-requires-python = "==3.12.*"
+requires-python = "==3.14.*"
+dependencies = [
+    "mss==10.2.0",
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
+    "opencv-python-headless==5.1.0.95",
+    "PyYAML==6.0.4",
+    "python-dotenv==1.2.4",
+    "rapidocr==3.10.0",
+]
+
+[project.scripts]
+petitplanet-zero = "petitplanet_zero.main:main"
+
+[project.gui-scripts]
+petitplanet-zero-desktop = "petitplanet_zero.gui:main"
+
+[project.optional-dependencies]
+desktop = ["PySide6==6.12.0"]
+simulation = ["Pillow==13.0.0", "PySide6==6.12.0", "pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
