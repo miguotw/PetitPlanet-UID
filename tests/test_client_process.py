@@ -69,17 +69,20 @@ def test_auto_launch_and_recovery_restore_petit_planet_display_before_spawn(monk
     actions = []
     settings = []
     key = MagicMock()
+    raw = b'{"SaveDataItems":[{"key":21,"value":7},{"key":403,"value":1}]}\0'
 
     def open_settings(root, subkey, reserved, access):
         assert (root, subkey, reserved, access) == (
-            game_display.winreg.HKEY_CURRENT_USER, r"Software\miHoYo\PetitPlanet", 0, game_display.winreg.KEY_SET_VALUE)
+            game_display.winreg.HKEY_CURRENT_USER, r"Software\miHoYo\PetitPlanet", 0,
+            game_display.winreg.KEY_QUERY_VALUE | game_display.winreg.KEY_SET_VALUE)
         actions.append("settings")
         settings.append({})
         return key
 
     def write_setting(handle, name, reserved, kind, value):
         assert handle is key.__enter__.return_value
-        assert reserved == 0 and kind == game_display.winreg.REG_DWORD
+        expected_kind = game_display.winreg.REG_BINARY if name == game_display._GAME_SETTINGS else game_display.winreg.REG_DWORD
+        assert reserved == 0 and kind == expected_kind
         settings[-1][name] = value
 
     def spawn(args, *, cwd):
@@ -91,6 +94,8 @@ def test_auto_launch_and_recovery_restore_petit_planet_display_before_spawn(monk
 
     monkeypatch.setattr(client, "owners", lambda: active)
     monkeypatch.setattr(game_display.winreg, "CreateKeyEx", open_settings)
+    monkeypatch.setattr(game_display.winreg, "QueryValueEx", lambda _, name: (raw, game_display.winreg.REG_BINARY)
+                        if name == game_display._GAME_SETTINGS else pytest.fail("unexpected registry read"))
     monkeypatch.setattr(game_display.winreg, "SetValueEx", write_setting)
     monkeypatch.setattr(client_process, "Popen", spawn)
     watchdog = ClientWatchdog(client, Event().is_set)
@@ -113,7 +118,25 @@ def test_auto_launch_and_recovery_restore_petit_planet_display_before_spawn(monk
         "UnitySelectMonitor_h17969598": 0,
         "Screenmanager Window Position X_h4088080503": 100,
         "Screenmanager Window Position Y_h4088080502": 100,
+        "GeneralLocalData_22_v1_h417940457": raw.replace(b'"value":7', b'"value":16'),
     }
+
+
+@pytest.mark.parametrize("raw", [
+    None,
+    b"not JSON\0",
+    b'{"SaveDataItems":[{"key":21,"value":16}]}\0',
+    b'{"SaveDataItems":[{"key":21,"value":7},{"key":21,"value":9}]}\0',
+    b'{"SaveDataItems":[{"key":21,"value":"7"}]}\0',
+])
+def test_game_resolution_does_not_overwrite_missing_current_or_unrecognized_settings(monkeypatch, raw):
+    def read_value(_key, _name):
+        if raw is None:
+            raise FileNotFoundError
+        return raw, game_display.winreg.REG_BINARY
+
+    monkeypatch.setattr(game_display.winreg, "QueryValueEx", read_value)
+    assert game_display._game_resolution_override(MagicMock()) is None
 
 
 @pytest.mark.parametrize("executable", ["PetitPlanet.exe", "DesktopEntry-Test.exe"])
