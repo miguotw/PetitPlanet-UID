@@ -8,6 +8,7 @@ from pathlib import Path
 from subprocess import Popen
 
 from .capture.win32 import ProcessIdentity, executable_key, identity_from_handle, process_identity
+from .game_display import DisplaySettingsError, prepare_game_display
 
 
 class _ProcessEntry(ctypes.Structure):
@@ -42,6 +43,7 @@ ProcessOwner = tuple[int, ProcessIdentity]
 class ClientEvent(StrEnum):
     LAUNCHED = "已啟動遊戲客戶端"
     TERMINATED = "未知畫面持續 60 秒，已結束遊戲，等待重新啟動"
+    DISPLAY_SETTINGS_FAILED = "無法套用遊戲視窗設定，暫緩啟動並稍後重試"
 
 
 class ClientProcess:
@@ -75,7 +77,12 @@ class ClientProcess:
     def launch(self, cancelled: Callable[[], bool]) -> bool:
         if self.owners() != () or cancelled():
             return False
-        self.child = Popen([str(self.path)], cwd=self.path.parent)
+        arguments = [str(self.path)]
+        if self.path.name.casefold() == "petitplanet.exe":
+            arguments.extend(prepare_game_display())
+            if self.owners() != () or cancelled():
+                return False
+        self.child = Popen(arguments, cwd=self.path.parent)
         return True
 
     def terminate(self, owner: ProcessOwner, cancelled: Callable[[], bool]) -> bool:
@@ -126,7 +133,12 @@ class ClientWatchdog:
             if self._missing_since is None:
                 self._missing_since = now
             if now - self._missing_since >= missing_grace and now >= self._launch_at:
-                if self.client.launch(self.cancelled):
+                try:
+                    launched = self.client.launch(self.cancelled)
+                except DisplaySettingsError:
+                    self._launch_at = now + 8.0
+                    return ClientEvent.DISPLAY_SETTINGS_FAILED
+                if launched:
                     self.reset()
                     self._launch_at = now + 8.0
                     return ClientEvent.LAUNCHED
